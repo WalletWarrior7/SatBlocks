@@ -32,7 +32,7 @@ export const blocks = {
 
     'encrypt_payload': {
         init: function (this: Blockly.Block) {
-            this.appendDummyInput('PAYLOAD')
+            this.appendDummyInput('ENCRYPTED')
             .appendField('Encrypt Payload')
             this.setOutput(true, 'String');
             this.setInputsInline(true);
@@ -44,7 +44,7 @@ export const blocks = {
 
     'get_status': {
         init: function (this: Blockly.Block) {
-            this.appendValueInput('PAYLOAD')
+            this.appendValueInput('ENCRYPTED')
             .setCheck('String')
             .appendField('Get Status');
             this.setOutput(true, null);
@@ -54,13 +54,53 @@ export const blocks = {
         }
     },
 
+    'create_data_field': {
+        init: function (this: Blockly.Block) {
+            this.appendValueInput('ENCRYPTION')
+            .appendField('Encrypted Status');
+            this.appendValueInput('DATA')
+            .appendField('Data Field');
+            this.setOutput(true, null);
+            this.setTooltip('');
+            this.setHelpUrl('');
+            this.setColour(15);
+        }
+    },
+
+    'create_primary_header': {
+        init: function (this: Blockly.Block) {
+            this.appendValueInput('VERSION')
+            .appendField('Version');
+            this.appendValueInput('TELECOMMAND')
+            .appendField('Telecommand');
+            this.appendValueInput('SEQUENCE')
+            .appendField('Sequence Count');
+            this.setOutput(true, null);
+            this.setTooltip('');
+            this.setHelpUrl('');
+            this.setColour(105);
+        }
+    },
+
+    'create_space_packet': {
+        init: function (this: Blockly.Block) {
+            this.appendValueInput('PRIHEADER')
+            .appendField('Primary Header');
+            this.appendValueInput('DATAFIELD')
+            .appendField('Data Field');
+            this.setOutput(true, null);
+            this.setTooltip('');
+            this.setHelpUrl('');
+            this.setColour(185);
+        }
+    },
+
     'set_data': {
         init: function (this: Blockly.Block) {
             this.appendDummyInput('DATA')
             .appendField('Set Data')
             .appendField(new Blockly.FieldTextInput('Enter Data'), 'DATA');
-            this.setPreviousStatement(true, null);
-            this.setNextStatement(true, null);
+            this.setOutput(true, null);
             this.setTooltip('');
             this.setHelpUrl('');
             this.setColour(15);

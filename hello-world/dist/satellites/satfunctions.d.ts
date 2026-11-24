@@ -19,6 +19,17 @@ export declare class SatFunctions {
     battery1: battery;
     battery2: battery;
     receivePacket(packet: SpacePacket): void;
+    encryptPacket(packet: SpacePacket, shift: number): {
+        data: {
+            isEncrypted: boolean;
+            payload: string;
+        };
+        priHeader: {
+            version: number;
+            isTelecommand: boolean;
+            sequenceCount: number;
+        };
+    };
     caesarEncrypt(payload: string | SpacePacket, shift: number): string;
     caesarDecrypt(payload: string | SpacePacket, shift: number): string;
     private receiveCommand;

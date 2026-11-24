@@ -48,24 +48,35 @@ export const toolbox = {
           contents: [
             {
               kind: 'category',
+              name: 'Space Packet',
+              colour: '185',
+              contents: [
+                { 
+                  kind: 'block', 
+                  type: 'create_space_packet' 
+                },
+              ],
+            },
+            {
+              kind: 'category',
               name: 'Primary Header',
-              colour: '40',
+              colour: '105',
               contents: [
                 {
                   kind: 'block',
-                  type: 'set_version'
-                },
-                {
-                  kind: 'block',
-                  type: 'set_sequence_count'
-                },
+                  type: 'create_primary_header'
+                }
               ]
             },
             {
               kind: 'category',
               name: 'Data Field',
-              colour: '30',
+              colour: '15',
               contents: [
+                {
+                  kind: 'block',
+                  type: 'create_data_field'
+                },
                 {
                   kind: 'block',
                   type: 'set_data'

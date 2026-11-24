@@ -35,18 +35,15 @@ javascriptGenerator.forBlock['request_telemetry'] = function(block, generator) {
 }
 */
 
-// Used to encrypt a space packet's payload
+// Used as a flag to specify the payload should be encrypted
 javascriptGenerator.forBlock['encrypt_payload'] = function(block, generator) {
-  const payload = generator.valueToCode(block, 'PAYLOAD', Order.NONE);
-
-  const code = `caesarEncrypt(${payload}, 7)`;
-  return [code, Order.FUNCTION_CALL];
+  return ['true', Order.ATOMIC];
 }
 
 // Assembles the packet for the telemetry get status and sends it
 javascriptGenerator.forBlock['get_status'] = function(block, generator) {
   // Get the input type to see if payload should be encrypted
-  const target = block.getInputTargetBlock('PAYLOAD');
+  const target = block.getInputTargetBlock('ENCRYPTED');
   const packet : SpacePacket = {
     priHeader : {version : 0, isTelecommand : false, sequenceCount : 0},
     data : { isEncrypted : target?.type === 'encrypt_payload' ? true : false, payload : "getStatus"}
@@ -65,22 +62,39 @@ javascriptGenerator.forBlock['get_status'] = function(block, generator) {
 
 /* Blocks for building a Space Packet */
 //
-javascriptGenerator.forBlock['set_data'] = function(block, generator) {
-  const data = block.getFieldValue('DATA');
+javascriptGenerator.forBlock['create_data_field'] = function(block, generator) {
+  const isEncrypted = block.getInputTargetBlock('ENCRYPTION')?.type === 'encrypt_payload';
+  const data = generator.valueToCode(block, 'DATA', Order.ATOMIC) || null;
 
-  if (data === "Enter Data") {
-    return '';
-  }
+  const dataField = `{ isEncrypted : ${isEncrypted}, payload : ${data} }`;
 
-  return "payload : \"" + data + "\" }";
+  return [dataField, Order.ATOMIC];
+}
+
+javascriptGenerator.forBlock['create_primary_header'] = function(block, generator) {
+  const version = 0;
+  const sequenceCount = 0;
+
+  const priHeader = `{ version : ${version}, isTelecommand : false, sequenceCount : ${sequenceCount}}`;
+
+  return [priHeader, Order.ATOMIC];
+}
+
+javascriptGenerator.forBlock['create_space_packet'] = function(block, generator) {
+  const priHeader = generator.valueToCode(block, 'PRIHEADER', Order.ATOMIC) || null;
+  const dataField = generator.valueToCode(block, 'DATAFIELD', Order.ATOMIC) || null;
+
+  const spacePacket = `{ priHeader : ${priHeader}, data : ${dataField} }`;
+
+  return [spacePacket, Order.ATOMIC];
 }
 
 javascriptGenerator.forBlock['set_data'] = function(block, generator) {
   const data = block.getFieldValue('DATA');
 
   if (data === "Enter Data") {
-    return '';
+    return ['null', Order.ATOMIC];
   }
 
-  return "payload : \"" + data + "\" }";
+  return [JSON.stringify(data), Order.ATOMIC];
 }
