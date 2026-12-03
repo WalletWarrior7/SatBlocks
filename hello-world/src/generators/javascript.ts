@@ -76,7 +76,9 @@ javascriptGenerator.forBlock['create_data_field'] = function(block, generator) {
   const isEncrypted = block.getInputTargetBlock('ENCRYPTION')?.type === 'encrypt_payload';
   const data = generator.valueToCode(block, 'DATA', Order.ATOMIC) || null;
 
-  const dataField = `{ isEncrypted : ${isEncrypted}, payload : ${data} }`;
+  const payload = (isEncrypted && data) ? `caesarEncrypt(${data}, 7)` : data;
+
+  const dataField = `{ isEncrypted : ${isEncrypted}, payload : ${payload} }`;
 
   return [dataField, Order.ATOMIC];
 }
@@ -94,19 +96,11 @@ javascriptGenerator.forBlock['create_primary_header'] = function(block, generato
 javascriptGenerator.forBlock['set_data'] = function(block, generator) {
   const data = block.getFieldValue('DATA');
 
-  if (data === "Enter Data") {
-    return ['null', Order.ATOMIC];
-  }
-
   return [JSON.stringify(data), Order.ATOMIC];
 }
 
 javascriptGenerator.forBlock['set_version'] = function(block, generator) {
   const version = block.getFieldValue('VERSION');
-
-  if (version === "Enter Version") {
-    return ['null', Order.ATOMIC];
-  }
 
   return [JSON.stringify(version), Order.ATOMIC];
 }
@@ -117,10 +111,6 @@ javascriptGenerator.forBlock['set_telecommand'] = function(block, generator) {
 
 javascriptGenerator.forBlock['set_sequence'] = function(block, generator) {
   const sequence = block.getFieldValue('SEQUENCE');
-
-  if (sequence === "Enter Sequence Count") {
-    return ['null', Order.ATOMIC];
-  }
 
   return [JSON.stringify(sequence), Order.ATOMIC];
 }
