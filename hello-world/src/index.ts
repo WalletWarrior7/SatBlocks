@@ -50,11 +50,20 @@ function initApi(interpreter: any, globalObject: any) {
   interpreter.setProperty(
     globalObject,
     'encryptPacket',
-    interpreter.createNativeFunction((packet: any, shift: number) => {
+    interpreter.createNativeFunction((packet : SpacePacket, shift: number) => {
       const nativePacket = interpreter.pseudoToNative(packet) as SpacePacket;
       return interpreter.nativeToPseudo(sat.encryptPacket(nativePacket, shift));
     }),
   );
+
+  interpreter.setProperty(
+    globalObject,
+    'sendCommand',
+    interpreter.createNativeFunction((packet : SpacePacket) => {
+      const nativePacker = interpreter.pseudoToNative(packet) as SpacePacket;
+      return interpreter.nativeToPseudo(sat.receivePacket(nativePacker));
+    })
+  )
 }
 
 // Set up UI elements and inject Blockly

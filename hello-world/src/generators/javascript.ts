@@ -17,15 +17,17 @@ forBlock['add_text'] = function (block: Blockly.Block, generator: Blockly.CodeGe
   const text = generator.valueToCode(block, 'TEXT', Order.NONE) || "''";
   return `addText(${text});\n`;
 };
-/*
-// Sends a command to the satellite
-javascriptGenerator.forBlock['send_command'] = function(block, generator) {
-  const command = generator.valueToCode(block, 'COMMAND', Order.NONE);
 
-  const code = `sendCommand(${command})`;
-  return [code, Order.FUNCTION_CALL];
+
+// Sends a command to the satellite
+// Use by creating a Space Packet with associated blocks and attaching it
+javascriptGenerator.forBlock['send_command'] = function(block, generator) {
+  const command = generator.valueToCode(block, 'SPACEPACKET', Order.NONE) || null;
+
+  return `sendCommand(${command});\n`;
 }
 
+/*
 // Requests telemetry data from the satellite
 javascriptGenerator.forBlock['request_telemetry'] = function(block, generator) {
   const telemetry = generator.valueToCode(block, 'TELEMETRY', Order.NONE);
@@ -61,7 +63,15 @@ javascriptGenerator.forBlock['get_status'] = function(block, generator) {
 
 
 /* Blocks for building a Space Packet */
-//
+javascriptGenerator.forBlock['create_space_packet'] = function(block, generator) {
+  const priHeader = generator.valueToCode(block, 'PRIHEADER', Order.ATOMIC) || null;
+  const dataField = generator.valueToCode(block, 'DATAFIELD', Order.ATOMIC) || null;
+
+  const spacePacket = `{ priHeader : ${priHeader}, data : ${dataField} }`;
+
+  return [spacePacket, Order.ATOMIC];
+}
+
 javascriptGenerator.forBlock['create_data_field'] = function(block, generator) {
   const isEncrypted = block.getInputTargetBlock('ENCRYPTION')?.type === 'encrypt_payload';
   const data = generator.valueToCode(block, 'DATA', Order.ATOMIC) || null;
@@ -72,21 +82,13 @@ javascriptGenerator.forBlock['create_data_field'] = function(block, generator) {
 }
 
 javascriptGenerator.forBlock['create_primary_header'] = function(block, generator) {
-  const version = 0;
-  const sequenceCount = 0;
+  const version = generator.valueToCode(block, 'VERSION', Order.ATOMIC) || null;
+  const isTelecommand = block.getInputTargetBlock('TELECOMMAND')?.type === 'set_telecommand';
+  const sequenceCount = generator.valueToCode(block, 'SEQUENCE', Order.ATOMIC) || null;
 
-  const priHeader = `{ version : ${version}, isTelecommand : false, sequenceCount : ${sequenceCount}}`;
+  const priHeader = `{ version : ${version}, isTelecommand : ${isTelecommand}, sequenceCount : ${sequenceCount}}`;
 
   return [priHeader, Order.ATOMIC];
-}
-
-javascriptGenerator.forBlock['create_space_packet'] = function(block, generator) {
-  const priHeader = generator.valueToCode(block, 'PRIHEADER', Order.ATOMIC) || null;
-  const dataField = generator.valueToCode(block, 'DATAFIELD', Order.ATOMIC) || null;
-
-  const spacePacket = `{ priHeader : ${priHeader}, data : ${dataField} }`;
-
-  return [spacePacket, Order.ATOMIC];
 }
 
 javascriptGenerator.forBlock['set_data'] = function(block, generator) {
@@ -97,4 +99,28 @@ javascriptGenerator.forBlock['set_data'] = function(block, generator) {
   }
 
   return [JSON.stringify(data), Order.ATOMIC];
+}
+
+javascriptGenerator.forBlock['set_version'] = function(block, generator) {
+  const version = block.getFieldValue('VERSION');
+
+  if (version === "Enter Version") {
+    return ['null', Order.ATOMIC];
+  }
+
+  return [JSON.stringify(version), Order.ATOMIC];
+}
+
+javascriptGenerator.forBlock['set_telecommand'] = function(block, generator) {
+  return ['true', Order.ATOMIC];
+}
+
+javascriptGenerator.forBlock['set_sequence'] = function(block, generator) {
+  const sequence = block.getFieldValue('SEQUENCE');
+
+  if (sequence === "Enter Sequence Count") {
+    return ['null', Order.ATOMIC];
+  }
+
+  return [JSON.stringify(sequence), Order.ATOMIC];
 }

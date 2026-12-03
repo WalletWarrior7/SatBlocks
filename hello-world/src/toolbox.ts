@@ -25,11 +25,12 @@ export const toolbox = {
           name: 'Commands',
           colour: '225',
           contents: [
-            /*
+            
             {
               kind: 'block',
               type: 'send_command',
             },
+            /*
             {
               kind: 'block',
               type: 'request_telemetry',
@@ -65,7 +66,19 @@ export const toolbox = {
                 {
                   kind: 'block',
                   type: 'create_primary_header'
-                }
+                },
+                {
+                  kind: 'block',
+                  type: 'set_version'
+                },
+                {
+                  kind: 'block',
+                  type: 'set_telecommand'
+                },
+                {
+                  kind: 'block',
+                  type: 'set_sequence'
+                },
               ]
             },
             {
