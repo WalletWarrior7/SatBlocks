@@ -17,6 +17,9 @@ import Interpreter from 'js-interpreter';
 import { SatFunctions } from './satellites/satfunctions'
 import { SpacePacket } from "./satellites/spacePacket";
 
+
+const SAT_BASE = "http://localhost:3001/api";
+
 // Register the blocks and generator with Blockly
 Blockly.common.defineBlocks({
   ...blocks,
@@ -30,12 +33,38 @@ function initApi(interpreter: any, globalObject: any) {
   interpreter.setProperty(
     globalObject,
     'sendPacket',
-    interpreter.createNativeFunction((packet : SpacePacket) => {
-      const nativePacket = interpreter.pseudoToNative(packet) as SpacePacket;
-      return sat.receivePacket(nativePacket);
-    }),
+    interpreter.createAsyncFunction((packet : SpacePacket, 
+      callback : (result : any) => void ) => {
+        let nativePacket = interpreter.pseudoToNative(packet) as SpacePacket;
+
+        if (nativePacket.data.isEncrypted) {
+          nativePacket = sat.encryptPacket(nativePacket, 7);
+        }
+
+        fetch(`${SAT_BASE}/packet`, 
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(nativePacket),
+          })
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(`Send packet failed: ${res.status} ${res.statusText}`)
+            }
+            return res.json();
+          })
+          .then((data) => {
+            console.log(data);
+            callback(interpreter.nativeToPseudo(data.response));
+          })
+          .catch((err) => {
+            console.error(err);
+            callback(interpreter.nativeToPseudo({ error: String(err) }));
+          });
+      }),
   );
   
+  /*
   interpreter.setProperty(
     globalObject,
     'caesarEncrypt',
@@ -64,6 +93,7 @@ function initApi(interpreter: any, globalObject: any) {
       return interpreter.nativeToPseudo(sat.receivePacket(nativePacker));
     })
   )
+    */
 }
 
 // Set up UI elements and inject Blockly
@@ -89,7 +119,14 @@ const runCode = () => {
   // logged to the console, instead of failing quietly.
   try {
     const myInterpreter = new Interpreter(code, initApi);
-    myInterpreter.run();
+    const step = () => {
+      try {
+        if (myInterpreter.run()) setTimeout(step, 10);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    step();
   } catch (error) {
     console.log(error);
   }

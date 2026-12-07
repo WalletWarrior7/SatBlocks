@@ -24,7 +24,7 @@ forBlock['add_text'] = function (block: Blockly.Block, generator: Blockly.CodeGe
 javascriptGenerator.forBlock['send_command'] = function(block, generator) {
   const command = generator.valueToCode(block, 'SPACEPACKET', Order.NONE) || null;
 
-  return `sendCommand(${command});\n`;
+  return `sendPacket(${command});\n`;
 }
 
 /*
@@ -51,13 +51,8 @@ javascriptGenerator.forBlock['get_status'] = function(block, generator) {
     data : { isEncrypted : target?.type === 'encrypt_payload' ? true : false, payload : "getStatus"}
   }
 
-  let code;
-  if (packet.data.isEncrypted) {
-    code = `sendPacket(encryptPacket(${JSON.stringify(packet)}, 7))`;
-  }
-  else {
-    code = `sendPacket(${JSON.stringify(packet)})`;
-  }
+  const code = `sendPacket(${JSON.stringify(packet)})`;
+
   return [code, Order.FUNCTION_CALL];
 }
 
@@ -74,11 +69,9 @@ javascriptGenerator.forBlock['create_space_packet'] = function(block, generator)
 
 javascriptGenerator.forBlock['create_data_field'] = function(block, generator) {
   const isEncrypted = block.getInputTargetBlock('ENCRYPTION')?.type === 'encrypt_payload';
-  const data = generator.valueToCode(block, 'DATA', Order.ATOMIC) || null;
+  const data = generator.valueToCode(block, 'DATA', Order.ATOMIC) || "''";
 
-  const payload = (isEncrypted && data) ? `caesarEncrypt(${data}, 7)` : data;
-
-  const dataField = `{ isEncrypted : ${isEncrypted}, payload : ${payload} }`;
+  const dataField = `{ isEncrypted : ${isEncrypted}, payload : ${data} }`;
 
   return [dataField, Order.ATOMIC];
 }
