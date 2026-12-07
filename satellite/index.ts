@@ -1,13 +1,15 @@
 import express from "express";
 import cors from "cors";
 import createRouter from "./api.ts";
+import { SatFunctions } from "./satellite";
 
 const port = "3001";
 const host = "0.0.0.0";
 const app = express();
+const sat = new SatFunctions();
 
-app.use(cors({ origin: "http://localhost:3000" }))
-app.use("/api", createRouter());
+app.use(cors({ origin: "http://localhost:8080" }))
+app.use("/api", createRouter(sat));
 
 const server = app.listen(parseInt(port), host, (err : Error | undefined) => {
     if (typeof err === "undefined") {

@@ -1,7 +1,8 @@
 import express, { Request, Response, Router } from "express";
+import { SatFunctions } from "./satellite";
 
 export default function createRouter(
-
+    sat : SatFunctions
 ) {
     const router = Router();
 
@@ -10,14 +11,12 @@ export default function createRouter(
     router.post("/packet", (req : Request, res : Response) => {
         const packet = req.body;
 
-        // Do stuff here
-
-        res.json({ ok: true, response: packet });
-    });
-
-        router.post("/command", (req : Request, res : Response) => {
-        const packet = req.body;
-        res.json({ ok: true, response: packet });
+        try {
+            const response = sat.receivePacket(packet);
+            res.json({ok : true, response});
+        } catch (err) {
+            res.status(400).json({ok : false, error : String(err)});
+        }
     });
 
     return router;
