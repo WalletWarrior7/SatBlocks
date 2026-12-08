@@ -1,4 +1,7 @@
 import { SpacePacket } from "./spacePacket";
+import { PowerSystem } from "./systems/powerSystem";
+import { FlightSystem } from "./systems/flightSystem";
+import { DataStorage } from "./systems/dataStorage";
 
 // Use to test altitude, pos, rotation functions
 type position = {

@@ -14,8 +14,8 @@ import {javascriptGenerator} from 'blockly/javascript';
 import {toolbox} from './toolbox';
 import './index.css';
 import Interpreter from 'js-interpreter';
-import { SatFunctions } from './satellites/satfunctions'
-import { SpacePacket } from "./satellites/spacePacket";
+import { GroundStation } from './satellites/groundStation';
+import { SpacePacket } from './satellites/spacePacket';
 
 
 const SAT_BASE = "http://localhost:3001/api";
@@ -28,7 +28,7 @@ Blockly.common.defineBlocks({
 Object.assign(javascriptGenerator.forBlock, forBlock);
 
 function initApi(interpreter: any, globalObject: any) {
-  const sat = new SatFunctions();
+  const groundStation = new GroundStation();
 
   interpreter.setProperty(
     globalObject,
@@ -38,7 +38,7 @@ function initApi(interpreter: any, globalObject: any) {
         let nativePacket = interpreter.pseudoToNative(packet) as SpacePacket;
 
         if (nativePacket.data.isEncrypted) {
-          nativePacket = sat.encryptPacket(nativePacket, 7);
+          nativePacket = groundStation.encryptPacket(nativePacket, 7);
         }
 
         fetch(`${SAT_BASE}/packet`, 
