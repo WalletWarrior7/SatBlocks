@@ -1,8 +1,8 @@
 import express, { Request, Response, Router } from "express";
-import { SatFunctions } from "./satellite";
+import { SatController} from "./satellite";
 
 export default function createRouter(
-    sat : SatFunctions
+    sat : SatController
 ) {
     const router = Router();
 

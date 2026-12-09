@@ -5,5 +5,4 @@ and can be read by the main controller and transmitted to ground control.
 */
 
 export class DataStorage {
-
 }

@@ -1,12 +1,12 @@
 import express from "express";
 import cors from "cors";
 import createRouter from "./api.ts";
-import { SatFunctions } from "./satellite";
+import { SatController } from "./satellite";
 
 const port = "3001";
 const host = "0.0.0.0";
 const app = express();
-const sat = new SatFunctions();
+const sat = new SatController();
 
 app.use(cors({ origin: "http://localhost:8080" }))
 app.use("/api", createRouter(sat));

@@ -28,7 +28,11 @@ type satStats = {
     bat2 : battery
 };
 
-export class SatFunctions {
+export class SatController {
+    private powerSys : PowerSystem = new PowerSystem();
+    private flightSys : FlightSystem = new FlightSystem();
+    private data : DataStorage = new DataStorage();
+
     satPosition : position = {x : 0, y : 0, z : 0};
     satRotation : rotation = {x : 0, y : 0, z : 0};
     battery1 : battery = {id : 1, voltage : 28.5};
@@ -37,36 +41,12 @@ export class SatFunctions {
     public receivePacket(packet : SpacePacket) {
         const isTelecommand = packet.priHeader.isTelecommand;
         const payload = packet.data.isEncrypted ? 
-                            this.caesarDecrypt(packet.data.payload, 7) :
+                            caesarDecrypt(packet.data.payload, 7) :
                             packet.data.payload;
         
         return isTelecommand
             ? this.receiveCommand(payload)
             : this.sendTelemetry(payload);
-    }
-
-    public encryptPacket(packet : SpacePacket, shift : number) {
-        return {
-            ...packet,
-            data: {
-                isEncrypted: true,
-                payload: caesarShift(packet.data.payload, shift),
-            },
-        };
-    }
-
-    public caesarEncrypt(payload : string | SpacePacket, shift : number) : string {
-        if (typeof payload === "string") {
-            return caesarShift(payload, shift);
-        }
-        return caesarShift(payload.data.payload, shift);
-    }
-
-    public caesarDecrypt(payload : string | SpacePacket, shift : number) : string {
-        if (typeof payload === "string") {
-            return caesarShift(payload, -shift);
-        }
-        return caesarShift(payload.data.payload, -shift);
     }
 
     private receiveCommand(command : string) {
@@ -113,6 +93,14 @@ export class SatFunctions {
             bat2: this.battery2,
         };
     }
+}
+
+
+function caesarDecrypt(payload : string | SpacePacket, shift : number) : string {
+    if (typeof payload === "string") {
+        return caesarShift(payload, -shift);
+    }
+    return caesarShift(payload.data.payload, -shift);
 }
 
 // Simple encryption cipher
