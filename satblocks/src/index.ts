@@ -110,6 +110,7 @@ const ws = Blockly.inject(blocklyDiv, {toolbox});
 // generated code from the workspace, and evals the code.
 // In a real application, you probably shouldn't use `eval`.
 const runCode = () => {
+
   const code = javascriptGenerator.workspaceToCode(ws as Blockly.Workspace);
   if (codeDiv) codeDiv.textContent = code;
 
@@ -132,11 +133,10 @@ const runCode = () => {
   }
 };
 
-if (ws) {
-  // Load the initial state from storage and run the code.
-  // load(ws);
-  runCode();
+const runButton = document.getElementById('runCode');
+runButton?.addEventListener('click', runCode);
 
+if (ws) {
   /*
   // Every time the workspace changes state, save the changes to storage.
   ws.addChangeListener((e: Blockly.Events.Abstract) => {
@@ -159,6 +159,7 @@ if (ws) {
     ) {
       return;
     }
-    runCode();
+    const code = javascriptGenerator.workspaceToCode(ws as Blockly.Workspace);
+    if (codeDiv) codeDiv.textContent = code;
   });
 }
